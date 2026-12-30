@@ -36,6 +36,12 @@ window.CryoMonochord.Level4 = (function () {
       { x: 540, y: 205, w: 200, h: 18 },
     ];
 
+    // Advanced frost fracture obstacles on central platforms
+    const advancedFractures = [
+      { x: 560, y: 394, w: 68, h: 16 },
+      { x: 640, y: 274, w: 64, h: 16 },
+    ];
+
     const goal = { x: 640, y: 155, radius: 26, reached: false };
 
     function reset() {
@@ -113,6 +119,19 @@ window.CryoMonochord.Level4 = (function () {
       }
     }
 
+    function checkFractureCollision(playerState) {
+      for (const f of advancedFractures) {
+        const overlapX =
+          playerState.x + 4 < f.x + f.w &&
+          playerState.x + playerState.width - 4 > f.x;
+        const overlapY =
+          playerState.y + playerState.height > f.y + 4 &&
+          playerState.y < f.y + f.h;
+        if (overlapX && overlapY) return true;
+      }
+      return false;
+    }
+
     function checkGoal(playerState) {
       if (goal.reached) return true;
       const px = playerState.x + playerState.width * 0.5;
@@ -147,6 +166,27 @@ window.CryoMonochord.Level4 = (function () {
         ctx.fillRect(plat.x, plat.y, plat.w, plat.h);
         ctx.fillStyle = "#7dd3fc";
         ctx.fillRect(plat.x, plat.y, plat.w, 4);
+      }
+
+      // Advanced frost fracture obstacles
+      for (const f of advancedFractures) {
+        ctx.save();
+        ctx.fillStyle = "#fca5a5";
+        ctx.strokeStyle = "#ef4444";
+        ctx.lineWidth = 1.5;
+        const spikes = 4;
+        const sw = f.w / spikes;
+        ctx.beginPath();
+        for (let i = 0; i < spikes; i++) {
+          const sx = f.x + i * sw;
+          ctx.moveTo(sx, f.y + f.h);
+          ctx.lineTo(sx + sw * 0.5, f.y);
+          ctx.lineTo(sx + sw, f.y + f.h);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
       }
 
       // Left Sequence Gate
@@ -231,7 +271,15 @@ window.CryoMonochord.Level4 = (function () {
       ctx.restore();
     }
 
-    return { reset, update, onPluck, resolveCollision, checkGoal, render };
+    return {
+      reset,
+      update,
+      onPluck,
+      resolveCollision,
+      checkFractureCollision,
+      checkGoal,
+      render,
+    };
   }
 
   return { create };
