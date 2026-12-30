@@ -27,13 +27,47 @@
 
     <!-- Instructions Overlay -->
     <section id="instructions-screen" class="ui-overlay hidden" aria-label="Instructions">
-      <div class="ui-panel">
+      <div class="ui-panel instructions-panel">
         <h2 class="panel-title">INSTRUCTIONS</h2>
-        <ul class="instructions-list">
-          <li><strong>Pluck the String:</strong> Click or tap anywhere on the canvas to excite the Cryo Monochord.</li>
-          <li><strong>Explore the Vault:</strong> Observe the Cryo-Pod Bay, Resonance Chamber, and Nitrogen Conduit.</li>
-          <li><strong>Controls:</strong> Mouse / Touch interaction.</li>
-        </ul>
+
+        <div class="instruction-section">
+          <h3>Game Objective</h3>
+          <p>
+            Navigate the frozen Cryogenic Storage Vault, tune the Cryo Monochord's
+            harmonic frequencies, and unlock color-coded resonance barriers to reach
+            the core chamber.
+          </p>
+        </div>
+
+        <div class="instruction-section">
+          <h3>Keyboard &amp; Mouse Controls</h3>
+          <ul class="instructions-list">
+            <li><strong>A / D or Arrow Keys:</strong> Move across frozen platforms and pathways.</li>
+            <li><strong>W / Space:</strong> Jump between vault levels.</li>
+            <li><strong>Mouse Move:</strong> Aim and position the movable bridge along the string.</li>
+            <li><strong>Left Click / Tap:</strong> Pluck the Cryo Monochord to emit a harmonic wave.</li>
+            <li><strong>Esc:</strong> Pause or return to the title screen.</li>
+          </ul>
+        </div>
+
+        <div class="instruction-section">
+          <h3>Bridges, String Ratios &amp; Color-Coded Barriers</h3>
+          <ul class="instructions-list">
+            <li>
+              <strong>Movable Bridges:</strong> Slide the bridge along the monochord to divide
+              the string into two vibrating segments.
+            </li>
+            <li>
+              <strong>String Ratios:</strong> Shorter string lengths produce higher frequencies
+              (e.g., <strong>1:2</strong> Octave, <strong>2:3</strong> Fifth, <strong>3:4</strong> Fourth).
+            </li>
+            <li>
+              <strong>Color-Coded Barriers:</strong> Each cryo barrier resonates with a specific
+              harmonic ratio—match its color frequency (Cyan, Violet, or Amber) to shatter it.
+            </li>
+          </ul>
+        </div>
+
         <button id="btn-back" class="cryo-btn primary" type="button">Back to Title</button>
       </div>
     </section>
