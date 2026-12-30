@@ -28,6 +28,7 @@ window.CryoMonochord.Game = (function () {
     const level1 = window.CryoMonochord.Level1.create();
     const level2 = window.CryoMonochord.Level2.create();
     const level3 = window.CryoMonochord.Level3.create();
+    const level4 = window.CryoMonochord.Level4.create();
 
     const state = {
       running: false,
@@ -73,6 +74,7 @@ window.CryoMonochord.Game = (function () {
       level1.reset();
       level2.reset();
       level3.reset();
+      level4.reset();
     }
 
     const btnPlay = document.getElementById("btn-play");
@@ -112,7 +114,7 @@ window.CryoMonochord.Game = (function () {
     }
     if (btnNextLevel) {
       btnNextLevel.addEventListener("click", () => {
-        state.currentLevel = state.currentLevel < 3 ? state.currentLevel + 1 : 1;
+        state.currentLevel = state.currentLevel < 4 ? state.currentLevel + 1 : 1;
         resetGame();
         setScreen("playing");
       });
@@ -148,8 +150,10 @@ window.CryoMonochord.Game = (function () {
           barriers.onPluck(monochord.getMatchedRatio());
         } else if (state.currentLevel === 2) {
           level2.onPluck(monochord.getMatchedRatio());
-        } else {
+        } else if (state.currentLevel === 3) {
           level3.onPluck(monochord.getMatchedRatio());
+        } else {
+          level4.onPluck(monochord.getMatchedRatio());
         }
       }
     }
@@ -189,7 +193,7 @@ window.CryoMonochord.Game = (function () {
           } else if (level2.checkGoal(player.state)) {
             setScreen("complete");
           }
-        } else {
+        } else if (state.currentLevel === 3) {
           level3.update(dt);
           level3.resolveCollision(player.state);
           if (
@@ -198,6 +202,14 @@ window.CryoMonochord.Game = (function () {
           ) {
             setScreen("gameover");
           } else if (level3.checkGoal(player.state)) {
+            setScreen("complete");
+          }
+        } else {
+          level4.update(dt);
+          level4.resolveCollision(player.state);
+          if (hazards.checkPlayerCollision(player.state)) {
+            setScreen("gameover");
+          } else if (level4.checkGoal(player.state)) {
             setScreen("complete");
           }
         }
@@ -235,8 +247,10 @@ window.CryoMonochord.Game = (function () {
         }
       } else if (state.currentLevel === 2) {
         level2.render(ctx, state.elapsed, width);
-      } else {
+      } else if (state.currentLevel === 3) {
         level3.render(ctx, state.elapsed, width, height);
+      } else {
+        level4.render(ctx, state.elapsed, width, height);
       }
 
       // Title & status overlay
