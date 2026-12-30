@@ -44,6 +44,15 @@ window.CryoMonochord.Level3 = (function () {
       openDuration: 2.5,
     };
 
+    const SEQUENCE_ORDER = ["octave", "fifth", "fourth"]; // 1:2 -> 2:3 -> 3:4
+    let sequenceStep = 0;
+
+    // Elevated frost fracture challenges on deep platforms
+    const deepFractures = [
+      { x: 530, y: 524, w: 64, h: 16 },
+      { x: 760, y: 404, w: 68, h: 16 },
+    ];
+
     const goal = {
       x: 1160,
       y: 155,
@@ -54,6 +63,7 @@ window.CryoMonochord.Level3 = (function () {
     function reset() {
       secondaryBridge.norm = 0.75;
       secondaryBridge.matchedId = "fourth";
+      sequenceStep = 0;
       dualBridgeGate.open = false;
       fastBarrier.phaseIndex = 0;
       fastBarrier.cycleTimer = 0;
@@ -85,12 +95,16 @@ window.CryoMonochord.Level3 = (function () {
     function onPluck(matchedRatio) {
       if (!matchedRatio) return;
 
-      // Dual-bridge puzzle: Bridge A = 3:5 (sixth) AND Bridge B = 4:5 (third)
-      if (
-        (matchedRatio.id === "sixth" && secondaryBridge.matchedId === "third") ||
-        (matchedRatio.id === "third" && secondaryBridge.matchedId === "sixth")
-      ) {
-        dualBridgeGate.open = true;
+      // Sequential ratio-based puzzle: 1:2 -> 2:3 -> 3:4 in exact order
+      if (!dualBridgeGate.open) {
+        if (matchedRatio.id === SEQUENCE_ORDER[sequenceStep]) {
+          sequenceStep += 1;
+          if (sequenceStep >= SEQUENCE_ORDER.length) {
+            dualBridgeGate.open = true;
+          }
+        } else {
+          sequenceStep = matchedRatio.id === SEQUENCE_ORDER[0] ? 1 : 0;
+        }
       }
 
       const activePhase = CYCLE_PHASES[fastBarrier.phaseIndex];
@@ -163,7 +177,28 @@ window.CryoMonochord.Level3 = (function () {
         ctx.fillRect(plat.x, plat.y, plat.w, 4);
       }
 
-      // Secondary Bridge marker on monochord
+      // Elevated frost fracture hazards on deep platforms
+      for (const f of deepFractures) {
+        ctx.save();
+        ctx.fillStyle = "#fca5a5";
+        ctx.strokeStyle = "#ef4444";
+        ctx.lineWidth = 1.5;
+        const spikes = 4;
+        const sw = f.w / spikes;
+        ctx.beginPath();
+        for (let i = 0; i < spikes; i++) {
+          const sx = f.x + i * sw;
+          ctx.moveTo(sx, f.y + f.h);
+          ctx.lineTo(sx + sw * 0.5, f.y);
+          ctx.lineTo(sx + sw, f.y + f.h);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Secondary Bridge marker on monochord (creates 3 vibrating string sections)
       const bx = 440 + secondaryBridge.norm * 400;
       const by = height * 0.5;
       ctx.save();
@@ -277,9 +312,12 @@ window.CryoMonochord.Level3 = (function () {
       ctx.fillStyle = "#e0f7ff";
       ctx.font = "600 12px 'Segoe UI', system-ui, sans-serif";
       ctx.textAlign = "center";
+      const seqLabels = ["1:2", "2:3", "3:4"].map((lbl, idx) =>
+        idx < sequenceStep ? `[${lbl} OK]` : idx === sequenceStep ? `>${lbl}<` : lbl
+      );
       const msg = dualBridgeGate.open
-        ? "LEVEL 3 — DEEP VAULT: Time the Fast-Cycling Barrier (2.5s) to reach the Core!"
-        : `LEVEL 3 — DUAL BRIDGES: Press [E] to lock Bridge B (${secondaryBridge.matchedId.toUpperCase()}), pair 3:5 + 4:5 & Pluck!`;
+        ? "LEVEL 3 — SEQUENCE COMPLETE! Time the Fast-Cycling Barrier (2.5s) & avoid elevated fractures!"
+        : `LEVEL 3 — SEQUENTIAL ORDER: Pluck ${seqLabels.join(" → ")} | [E] Lock Bridge B`;
       ctx.fillText(msg, width * 0.5, 83);
       ctx.restore();
     }
