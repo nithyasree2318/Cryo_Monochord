@@ -11,6 +11,12 @@ window.CryoMonochord.Game = (function () {
       config
     );
 
+    const player = window.CryoMonochord.Player.create(
+      width,
+      height,
+      environment.platforms
+    );
+
     const state = {
       running: false,
       screen: "title",
@@ -70,10 +76,21 @@ window.CryoMonochord.Game = (function () {
     canvas.addEventListener("pointermove", handlePointerMove);
     canvas.addEventListener("pointerdown", handlePointerDown);
 
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Escape") {
+        if (state.screen === "playing" || state.screen === "instructions") {
+          setScreen("title");
+        }
+      }
+    });
+
     function update(dt) {
       state.elapsed += dt;
       state.amplitude += (16 - state.amplitude) * Math.min(1, dt * 3);
       environment.update(dt);
+      if (state.screen === "playing") {
+        player.update(dt);
+      }
     }
 
     function render() {
@@ -85,6 +102,9 @@ window.CryoMonochord.Game = (function () {
 
       // Render cryogenic storage vault environment
       environment.render(ctx, state.elapsed);
+
+      // Render player character
+      player.render(ctx);
 
       // Draw the resonant cryo monochord string across the Resonance Chamber
       const stringStartX = 440;
