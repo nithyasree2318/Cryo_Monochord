@@ -9,6 +9,43 @@
 <body>
   <main id="game-container">
     <canvas id="gameCanvas" aria-label="Cryo Monochord Game Canvas"></canvas>
+
+    <!-- Title Screen Overlay -->
+    <section id="title-screen" class="ui-overlay" aria-label="Title Screen">
+      <div class="ui-panel title-panel">
+        <p class="eyebrow">CRYOGENIC RESONANCE EXPERIENCE</p>
+        <h1 class="game-title">CRYO MONOCHORD</h1>
+        <p class="subtitle">Pluck the frozen harmonic string within the deep vault.</p>
+
+        <nav class="menu-buttons" aria-label="Main Menu">
+          <button id="btn-play" class="cryo-btn primary" type="button">Play</button>
+          <button id="btn-instructions" class="cryo-btn" type="button">Instructions</button>
+          <button id="btn-exit" class="cryo-btn danger" type="button">Exit</button>
+        </nav>
+      </div>
+    </section>
+
+    <!-- Instructions Overlay -->
+    <section id="instructions-screen" class="ui-overlay hidden" aria-label="Instructions">
+      <div class="ui-panel">
+        <h2 class="panel-title">INSTRUCTIONS</h2>
+        <ul class="instructions-list">
+          <li><strong>Pluck the String:</strong> Click or tap anywhere on the canvas to excite the Cryo Monochord.</li>
+          <li><strong>Explore the Vault:</strong> Observe the Cryo-Pod Bay, Resonance Chamber, and Nitrogen Conduit.</li>
+          <li><strong>Controls:</strong> Mouse / Touch interaction.</li>
+        </ul>
+        <button id="btn-back" class="cryo-btn primary" type="button">Back to Title</button>
+      </div>
+    </section>
+
+    <!-- Exit Overlay -->
+    <section id="exit-screen" class="ui-overlay hidden" aria-label="Exit Screen">
+      <div class="ui-panel">
+        <h2 class="panel-title">SESSION ENDED</h2>
+        <p class="subtitle">Thank you for visiting the Cryo Monochord vault.</p>
+        <button id="btn-return" class="cryo-btn primary" type="button">Return to Title</button>
+      </div>
+    </section>
   </main>
 
   <script src="js/config.js" defer></script>

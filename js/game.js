@@ -13,12 +13,45 @@ window.CryoMonochord.Game = (function () {
 
     const state = {
       running: false,
+      screen: "title",
       lastTimestamp: 0,
       elapsed: 0,
       pointerX: width * 0.5,
       pointerY: height * 0.5,
       amplitude: 16,
     };
+
+    const titleScreen = document.getElementById("title-screen");
+    const instructionsScreen = document.getElementById("instructions-screen");
+    const exitScreen = document.getElementById("exit-screen");
+
+    function setScreen(nextScreen) {
+      state.screen = nextScreen;
+      if (titleScreen) titleScreen.classList.toggle("hidden", nextScreen !== "title");
+      if (instructionsScreen) {
+        instructionsScreen.classList.toggle("hidden", nextScreen !== "instructions");
+      }
+      if (exitScreen) exitScreen.classList.toggle("hidden", nextScreen !== "exit");
+    }
+
+    const btnPlay = document.getElementById("btn-play");
+    const btnInstructions = document.getElementById("btn-instructions");
+    const btnExit = document.getElementById("btn-exit");
+    const btnBack = document.getElementById("btn-back");
+    const btnReturn = document.getElementById("btn-return");
+
+    if (btnPlay) btnPlay.addEventListener("click", () => setScreen("playing"));
+    if (btnInstructions) {
+      btnInstructions.addEventListener("click", () => setScreen("instructions"));
+    }
+    if (btnBack) btnBack.addEventListener("click", () => setScreen("title"));
+    if (btnReturn) btnReturn.addEventListener("click", () => setScreen("title"));
+    if (btnExit) {
+      btnExit.addEventListener("click", () => {
+        window.close();
+        setScreen("exit");
+      });
+    }
 
     function handlePointerMove(event) {
       const rect = canvas.getBoundingClientRect();
@@ -29,7 +62,9 @@ window.CryoMonochord.Game = (function () {
     }
 
     function handlePointerDown() {
-      state.amplitude = 40;
+      if (state.screen === "playing") {
+        state.amplitude = 40;
+      }
     }
 
     canvas.addEventListener("pointermove", handlePointerMove);
