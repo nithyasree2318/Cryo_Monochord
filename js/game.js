@@ -23,6 +23,8 @@ window.CryoMonochord.Game = (function () {
       height * 0.5
     );
 
+    const barriers = window.CryoMonochord.Barriers.create();
+
     const state = {
       running: false,
       screen: "title",
@@ -79,6 +81,7 @@ window.CryoMonochord.Game = (function () {
     function handlePointerDown() {
       if (state.screen === "playing") {
         monochord.pluck();
+        barriers.onPluck(monochord.getMatchedRatio());
       }
     }
 
@@ -97,8 +100,10 @@ window.CryoMonochord.Game = (function () {
       state.elapsed += dt;
       environment.update(dt);
       monochord.update(dt);
+      barriers.update(dt);
       if (state.screen === "playing") {
         player.update(dt);
+        barriers.resolvePlayerCollision(player.state);
       }
     }
 
@@ -111,6 +116,9 @@ window.CryoMonochord.Game = (function () {
 
       // Render cryogenic storage vault environment
       environment.render(ctx, state.elapsed);
+
+      // Render color-coded barriers
+      barriers.render(ctx);
 
       // Render player character
       player.render(ctx);
