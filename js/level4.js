@@ -4,6 +4,7 @@ window.CryoMonochord.Level4 = (function () {
   function create() {
     const SEQ_ORDER = ["octave", "sixth", "third"]; // 1:2 -> 3:5 -> 4:5
     let seqStep = 0;
+    let rightUnlocked = false;
 
     const CYCLE_PHASES = [
       { ratioId: "octave", label: "CYAN (1:2)", color: "#38bdf8" },
@@ -46,6 +47,7 @@ window.CryoMonochord.Level4 = (function () {
 
     function reset() {
       seqStep = 0;
+      rightUnlocked = false;
       leftGate.open = false;
       rightBarrier.phaseIndex = 0;
       rightBarrier.cycleTimer = 0;
@@ -81,6 +83,7 @@ window.CryoMonochord.Level4 = (function () {
       const active = CYCLE_PHASES[rightBarrier.phaseIndex];
       if (rightBarrier.openTimer <= 0 && matchedRatio.id === active.ratioId) {
         rightBarrier.openTimer = rightBarrier.openDuration;
+        rightUnlocked = true;
       }
     }
 
@@ -133,6 +136,7 @@ window.CryoMonochord.Level4 = (function () {
     }
 
     function checkGoal(playerState) {
+      if (!leftGate.open || !rightUnlocked) return false;
       if (goal.reached) return true;
       const px = playerState.x + playerState.width * 0.5;
       const py = playerState.y + playerState.height * 0.5;

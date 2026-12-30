@@ -46,6 +46,7 @@ window.CryoMonochord.Game = (function () {
     const exitScreen = document.getElementById("exit-screen");
     const gameoverScreen = document.getElementById("gameover-screen");
     const levelCompleteScreen = document.getElementById("level-complete-screen");
+    const victoryScreen = document.getElementById("victory-screen");
 
     function setScreen(nextScreen) {
       state.screen = nextScreen;
@@ -59,6 +60,9 @@ window.CryoMonochord.Game = (function () {
       }
       if (levelCompleteScreen) {
         levelCompleteScreen.classList.toggle("hidden", nextScreen !== "complete");
+      }
+      if (victoryScreen) {
+        victoryScreen.classList.toggle("hidden", nextScreen !== "victory");
       }
     }
 
@@ -87,6 +91,8 @@ window.CryoMonochord.Game = (function () {
     const btnPlayAgain = document.getElementById("btn-play-again");
     const btnCompleteTitle = document.getElementById("btn-complete-title");
     const btnNextLevel = document.getElementById("btn-next-level");
+    const btnVictoryReplay = document.getElementById("btn-victory-replay");
+    const btnVictoryTitle = document.getElementById("btn-victory-title");
 
     if (btnPlay) btnPlay.addEventListener("click", () => setScreen("playing"));
     if (btnInstructions) {
@@ -121,6 +127,20 @@ window.CryoMonochord.Game = (function () {
     }
     if (btnCompleteTitle) {
       btnCompleteTitle.addEventListener("click", () => {
+        resetGame();
+        setScreen("title");
+      });
+    }
+    if (btnVictoryReplay) {
+      btnVictoryReplay.addEventListener("click", () => {
+        state.currentLevel = 1;
+        resetGame();
+        setScreen("playing");
+      });
+    }
+    if (btnVictoryTitle) {
+      btnVictoryTitle.addEventListener("click", () => {
+        state.currentLevel = 1;
         resetGame();
         setScreen("title");
       });
@@ -213,7 +233,7 @@ window.CryoMonochord.Game = (function () {
           ) {
             setScreen("gameover");
           } else if (level4.checkGoal(player.state)) {
-            setScreen("complete");
+            setScreen("victory");
           }
         }
       }
