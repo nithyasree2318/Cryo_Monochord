@@ -31,7 +31,7 @@ window.CryoMonochord.Level3 = (function () {
       open: false,
     };
 
-    // Fast-cycling tri-barrier (2.8s cycle, 2.5s open window)
+    // Fast-cycling tri-barrier (2.8s cycle, fair 3.0s open window)
     const fastBarrier = {
       x: 920,
       y: 160,
@@ -41,7 +41,17 @@ window.CryoMonochord.Level3 = (function () {
       cycleTimer: 0,
       cycleInterval: 2.8,
       openTimer: 0,
-      openDuration: 2.5,
+      openDuration: 3.0,
+    };
+
+    // Changing pathway: oscillating cryo-bridge platform
+    const shiftingPlatform = {
+      baseX: 730,
+      x: 730,
+      y: 345,
+      w: 130,
+      h: 16,
+      elapsed: 0,
     };
 
     const SEQUENCE_ORDER = ["octave", "fifth", "fourth"]; // 1:2 -> 2:3 -> 3:4
@@ -80,6 +90,10 @@ window.CryoMonochord.Level3 = (function () {
     }
 
     function update(dt) {
+      shiftingPlatform.elapsed += dt;
+      shiftingPlatform.x =
+        shiftingPlatform.baseX + Math.sin(shiftingPlatform.elapsed * 1.4) * 55;
+
       if (fastBarrier.openTimer > 0) {
         fastBarrier.openTimer = Math.max(0, fastBarrier.openTimer - dt);
       } else {
@@ -137,7 +151,8 @@ window.CryoMonochord.Level3 = (function () {
       if (playerState.vy >= 0) {
         const currBottom = playerState.y + playerState.height;
         const prevBottom = currBottom - playerState.vy * 0.016;
-        for (const plat of deepPlatforms) {
+        const allPlatforms = [...deepPlatforms, shiftingPlatform];
+        for (const plat of allPlatforms) {
           const overlapsX =
             playerState.x + playerState.width > plat.x + 2 &&
             playerState.x < plat.x + plat.w - 2;
@@ -169,13 +184,22 @@ window.CryoMonochord.Level3 = (function () {
       ctx.fillRect(0, 0, width, height);
       ctx.restore();
 
-      // Deep platforms
+      // Deep platforms & changing pathway
       for (const plat of deepPlatforms) {
         ctx.fillStyle = "#12233b";
         ctx.fillRect(plat.x, plat.y, plat.w, plat.h);
         ctx.fillStyle = "#7dd3fc";
         ctx.fillRect(plat.x, plat.y, plat.w, 4);
       }
+      ctx.fillStyle = "#1e3a5f";
+      ctx.fillRect(
+        shiftingPlatform.x,
+        shiftingPlatform.y,
+        shiftingPlatform.w,
+        shiftingPlatform.h
+      );
+      ctx.fillStyle = "#38bdf8";
+      ctx.fillRect(shiftingPlatform.x, shiftingPlatform.y, shiftingPlatform.w, 4);
 
       // Elevated frost fracture hazards on deep platforms
       for (const f of deepFractures) {
