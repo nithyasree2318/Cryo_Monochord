@@ -5,13 +5,19 @@ window.CryoMonochord.Game = (function () {
     const { ctx, width, height, canvas } = display;
     const { COLORS, MAX_DELTA_SECONDS } = config;
 
+    const environment = window.CryoMonochord.Environment.create(
+      width,
+      height,
+      config
+    );
+
     const state = {
       running: false,
       lastTimestamp: 0,
       elapsed: 0,
       pointerX: width * 0.5,
       pointerY: height * 0.5,
-      amplitude: 18,
+      amplitude: 16,
     };
 
     function handlePointerMove(event) {
@@ -23,7 +29,7 @@ window.CryoMonochord.Game = (function () {
     }
 
     function handlePointerDown() {
-      state.amplitude = 42;
+      state.amplitude = 40;
     }
 
     canvas.addEventListener("pointermove", handlePointerMove);
@@ -31,7 +37,8 @@ window.CryoMonochord.Game = (function () {
 
     function update(dt) {
       state.elapsed += dt;
-      state.amplitude += (18 - state.amplitude) * Math.min(1, dt * 3);
+      state.amplitude += (16 - state.amplitude) * Math.min(1, dt * 3);
+      environment.update(dt);
     }
 
     function render() {
@@ -41,19 +48,26 @@ window.CryoMonochord.Game = (function () {
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, width, height);
 
-      // Draw the resonant cryo monochord string
+      // Render cryogenic storage vault environment
+      environment.render(ctx, state.elapsed);
+
+      // Draw the resonant cryo monochord string across the Resonance Chamber
+      const stringStartX = 440;
+      const stringEndX = 840;
+      const stringWidth = stringEndX - stringStartX;
       const centerY = height * 0.5;
+
       ctx.save();
       ctx.beginPath();
-      for (let x = 0; x <= width; x += 8) {
-        const normX = x / width;
+      for (let x = stringStartX; x <= stringEndX; x += 6) {
+        const normX = (x - stringStartX) / stringWidth;
         const envelope = Math.sin(normX * Math.PI);
         const wave =
-          Math.sin(normX * Math.PI * 3 + state.elapsed * 4) *
+          Math.sin(normX * Math.PI * 3 + state.elapsed * 4.5) *
           state.amplitude *
           envelope;
         const y = centerY + wave;
-        if (x === 0) {
+        if (x === stringStartX) {
           ctx.moveTo(x, y);
         } else {
           ctx.lineTo(x, y);
@@ -68,16 +82,16 @@ window.CryoMonochord.Game = (function () {
 
       // Title & status overlay
       ctx.fillStyle = COLORS.textPrimary;
-      ctx.font = "600 28px 'Segoe UI', system-ui, sans-serif";
+      ctx.font = "600 26px 'Segoe UI', system-ui, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("CRYO MONOCHORD", width * 0.5, 64);
+      ctx.fillText("CRYO MONOCHORD", width * 0.5, 48);
 
       ctx.fillStyle = COLORS.textMuted;
-      ctx.font = "15px 'Segoe UI', system-ui, sans-serif";
+      ctx.font = "14px 'Segoe UI', system-ui, sans-serif";
       ctx.fillText(
-        "Click or tap the canvas to pluck the cryo string",
+        "Cryogenic Storage Vault — Click or tap to pluck the resonance string",
         width * 0.5,
-        height - 40
+        height - 24
       );
     }
 
