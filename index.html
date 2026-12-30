@@ -18,7 +18,13 @@
         <p class="subtitle">Pluck the frozen harmonic string within the deep vault.</p>
 
         <nav class="menu-buttons" aria-label="Main Menu">
-          <button id="btn-play" class="cryo-btn primary" type="button">Play</button>
+          <button id="btn-play" class="cryo-btn primary" type="button">Play (Level 1)</button>
+          <div class="level-select-row" aria-label="Level Selection">
+            <button class="cryo-btn level-btn" data-level="1" type="button">L1</button>
+            <button class="cryo-btn level-btn" data-level="2" type="button">L2</button>
+            <button class="cryo-btn level-btn" data-level="3" type="button">L3</button>
+            <button class="cryo-btn level-btn" data-level="4" type="button">L4</button>
+          </div>
           <button id="btn-instructions" class="cryo-btn" type="button">Instructions</button>
           <button id="btn-exit" class="cryo-btn danger" type="button">Exit</button>
         </nav>
@@ -123,6 +129,7 @@
   </main>
 
   <script src="js/config.js" defer></script>
+  <script src="js/audio.js" defer></script>
   <script src="js/canvas.js" defer></script>
   <script src="js/environment.js" defer></script>
   <script src="js/monochord.js" defer></script>

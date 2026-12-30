@@ -103,7 +103,21 @@ window.CryoMonochord.Game = (function () {
     const btnVictoryReplay = document.getElementById("btn-victory-replay");
     const btnVictoryTitle = document.getElementById("btn-victory-title");
 
-    if (btnPlay) btnPlay.addEventListener("click", () => setScreen("playing"));
+    if (btnPlay) {
+      btnPlay.addEventListener("click", () => {
+        state.currentLevel = 1;
+        resetGame();
+        setScreen("playing");
+      });
+    }
+    document.querySelectorAll(".level-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const lvl = Number(btn.getAttribute("data-level")) || 1;
+        state.currentLevel = lvl;
+        resetGame();
+        setScreen("playing");
+      });
+    });
     if (btnInstructions) {
       btnInstructions.addEventListener("click", () => setScreen("instructions"));
     }
@@ -176,6 +190,9 @@ window.CryoMonochord.Game = (function () {
       if (state.screen === "playing") {
         monochord.pluck();
         const matched = monochord.getMatchedRatio();
+        if (window.CryoMonochord.Audio) {
+          window.CryoMonochord.Audio.playPluck(matched);
+        }
         if (matched) {
           showFeedback(`RESONANCE: ${matched.label}!`, matched.color);
         } else {
@@ -219,8 +236,10 @@ window.CryoMonochord.Game = (function () {
         if (state.currentLevel === 1) {
           barriers.resolvePlayerCollision(player.state);
           if (hazards.checkPlayerCollision(player.state)) {
+            if (window.CryoMonochord.Audio) window.CryoMonochord.Audio.playFail();
             setScreen("gameover");
           } else if (level1.checkGoal(player.state)) {
+            if (window.CryoMonochord.Audio) window.CryoMonochord.Audio.playVictory();
             setScreen("complete");
           }
         } else if (state.currentLevel === 2) {
@@ -251,6 +270,7 @@ window.CryoMonochord.Game = (function () {
           ) {
             setScreen("gameover");
           } else if (level4.checkGoal(player.state)) {
+            if (window.CryoMonochord.Audio) window.CryoMonochord.Audio.playVictory();
             setScreen("victory");
           }
         }

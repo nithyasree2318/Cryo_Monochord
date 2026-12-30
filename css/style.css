@@ -97,6 +97,17 @@ body {
   gap: 0.85rem;
 }
 
+.level-select-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+}
+
+.level-btn {
+  padding: 0.6rem 0.4rem;
+  font-size: 0.85rem;
+}
+
 .cryo-btn {
   width: 100%;
   padding: 0.85rem 1.25rem;
