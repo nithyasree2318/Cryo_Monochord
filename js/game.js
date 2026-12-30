@@ -176,6 +176,7 @@ window.CryoMonochord.Game = (function () {
             setScreen("complete");
           }
         } else {
+          level2.update(dt);
           level2.resolveCollision(player.state);
           if (hazards.checkPlayerCollision(player.state)) {
             setScreen("gameover");

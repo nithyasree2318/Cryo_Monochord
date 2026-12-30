@@ -22,6 +22,25 @@ window.CryoMonochord.Level2 = (function () {
       { x: 880, y: 540, w: 320, h: 18 }, // Lower Conduit Lane
     ];
 
+    const CYCLE_PHASES = [
+      { ratioId: "octave", label: "CYAN (1:2)", color: "#38bdf8" },
+      { ratioId: "fifth", label: "RED (2:3)", color: "#f87171" },
+      { ratioId: "fourth", label: "AMBER (3:4)", color: "#fbbf24" },
+    ];
+
+    // Cycling Red/Amber/Cyan barrier with tight 3.5s open window
+    const cyclingBarrier = {
+      x: 1020,
+      y: 200,
+      w: 18,
+      h: 440,
+      phaseIndex: 0,
+      cycleTimer: 0,
+      cycleInterval: 4.0,
+      openTimer: 0,
+      openDuration: 3.5,
+    };
+
     const goal = {
       x: 1150,
       y: 240,
@@ -33,7 +52,23 @@ window.CryoMonochord.Level2 = (function () {
       dualTargets.sixth = false;
       dualTargets.third = false;
       dualGate.open = false;
+      cyclingBarrier.phaseIndex = 0;
+      cyclingBarrier.cycleTimer = 0;
+      cyclingBarrier.openTimer = 0;
       goal.reached = false;
+    }
+
+    function update(dt) {
+      if (cyclingBarrier.openTimer > 0) {
+        cyclingBarrier.openTimer = Math.max(0, cyclingBarrier.openTimer - dt);
+      } else {
+        cyclingBarrier.cycleTimer += dt;
+        if (cyclingBarrier.cycleTimer >= cyclingBarrier.cycleInterval) {
+          cyclingBarrier.cycleTimer = 0;
+          cyclingBarrier.phaseIndex =
+            (cyclingBarrier.phaseIndex + 1) % CYCLE_PHASES.length;
+        }
+      }
     }
 
     function onPluck(matchedRatio) {
@@ -42,6 +77,14 @@ window.CryoMonochord.Level2 = (function () {
       if (matchedRatio.id === "third") dualTargets.third = true;
       if (dualTargets.sixth && dualTargets.third) {
         dualGate.open = true;
+      }
+
+      const activePhase = CYCLE_PHASES[cyclingBarrier.phaseIndex];
+      if (
+        cyclingBarrier.openTimer <= 0 &&
+        matchedRatio.id === activePhase.ratioId
+      ) {
+        cyclingBarrier.openTimer = cyclingBarrier.openDuration;
       }
     }
 
@@ -62,6 +105,27 @@ window.CryoMonochord.Level2 = (function () {
             playerState.x = dualGate.x - playerState.width;
           } else {
             playerState.x = dualGate.x + dualGate.w;
+          }
+          playerState.vx = 0;
+        }
+      }
+
+      // Cycling barrier collision (when not open)
+      if (cyclingBarrier.openTimer <= 0) {
+        const overlapX =
+          playerState.x < cyclingBarrier.x + cyclingBarrier.w &&
+          playerState.x + playerState.width > cyclingBarrier.x;
+        const overlapY =
+          playerState.y < cyclingBarrier.y + cyclingBarrier.h &&
+          playerState.y + playerState.height > cyclingBarrier.y;
+
+        if (overlapX && overlapY) {
+          const playerCenterX = playerState.x + playerState.width * 0.5;
+          const barrierCenterX = cyclingBarrier.x + cyclingBarrier.w * 0.5;
+          if (playerCenterX < barrierCenterX) {
+            playerState.x = cyclingBarrier.x - playerState.width;
+          } else {
+            playerState.x = cyclingBarrier.x + cyclingBarrier.w;
           }
           playerState.vx = 0;
         }
@@ -118,6 +182,52 @@ window.CryoMonochord.Level2 = (function () {
         ctx.shadowColor = "#34d399";
         ctx.shadowBlur = 18;
         ctx.fillRect(dualGate.x, dualGate.y, dualGate.w, dualGate.h);
+      }
+      ctx.restore();
+
+      // Cycling Red/Amber/Cyan barrier
+      const activePhase = CYCLE_PHASES[cyclingBarrier.phaseIndex];
+      ctx.save();
+      if (cyclingBarrier.openTimer > 0) {
+        ctx.strokeStyle = activePhase.color;
+        ctx.globalAlpha = 0.35;
+        ctx.setLineDash([4, 6]);
+        ctx.strokeRect(
+          cyclingBarrier.x,
+          cyclingBarrier.y,
+          cyclingBarrier.w,
+          cyclingBarrier.h
+        );
+        ctx.setLineDash([]);
+        ctx.globalAlpha = 0.95;
+        ctx.fillStyle = activePhase.color;
+        ctx.font = "700 11px 'Segoe UI', system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(
+          `OPEN: ${cyclingBarrier.openTimer.toFixed(1)}s`,
+          cyclingBarrier.x + cyclingBarrier.w * 0.5,
+          cyclingBarrier.y - 8
+        );
+      } else {
+        ctx.fillStyle = activePhase.color;
+        ctx.globalAlpha = 0.75;
+        ctx.shadowColor = activePhase.color;
+        ctx.shadowBlur = 16;
+        ctx.fillRect(
+          cyclingBarrier.x,
+          cyclingBarrier.y,
+          cyclingBarrier.w,
+          cyclingBarrier.h
+        );
+        ctx.shadowBlur = 0;
+        ctx.globalAlpha = 0.95;
+        ctx.font = "700 11px 'Segoe UI', system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(
+          `CYCLE: ${activePhase.label}`,
+          cyclingBarrier.x + cyclingBarrier.w * 0.5,
+          cyclingBarrier.y - 8
+        );
       }
       ctx.restore();
 
@@ -185,6 +295,7 @@ window.CryoMonochord.Level2 = (function () {
 
     return {
       reset,
+      update,
       onPluck,
       resolveCollision,
       checkGoal,
