@@ -24,6 +24,7 @@ window.CryoMonochord.Game = (function () {
     );
 
     const barriers = window.CryoMonochord.Barriers.create();
+    const hazards = window.CryoMonochord.Hazards.create();
 
     const state = {
       running: false,
@@ -38,6 +39,7 @@ window.CryoMonochord.Game = (function () {
     const titleScreen = document.getElementById("title-screen");
     const instructionsScreen = document.getElementById("instructions-screen");
     const exitScreen = document.getElementById("exit-screen");
+    const gameoverScreen = document.getElementById("gameover-screen");
 
     function setScreen(nextScreen) {
       state.screen = nextScreen;
@@ -46,6 +48,20 @@ window.CryoMonochord.Game = (function () {
         instructionsScreen.classList.toggle("hidden", nextScreen !== "instructions");
       }
       if (exitScreen) exitScreen.classList.toggle("hidden", nextScreen !== "exit");
+      if (gameoverScreen) {
+        gameoverScreen.classList.toggle("hidden", nextScreen !== "gameover");
+      }
+    }
+
+    function resetGame() {
+      player.state.x = 160;
+      player.state.y = 580;
+      player.state.vx = 0;
+      player.state.vy = 0;
+      for (const b of barriers.list) {
+        b.state = "locked";
+        b.timer = 0;
+      }
     }
 
     const btnPlay = document.getElementById("btn-play");
@@ -53,6 +69,8 @@ window.CryoMonochord.Game = (function () {
     const btnExit = document.getElementById("btn-exit");
     const btnBack = document.getElementById("btn-back");
     const btnReturn = document.getElementById("btn-return");
+    const btnRetry = document.getElementById("btn-retry");
+    const btnGameoverTitle = document.getElementById("btn-gameover-title");
 
     if (btnPlay) btnPlay.addEventListener("click", () => setScreen("playing"));
     if (btnInstructions) {
@@ -60,6 +78,18 @@ window.CryoMonochord.Game = (function () {
     }
     if (btnBack) btnBack.addEventListener("click", () => setScreen("title"));
     if (btnReturn) btnReturn.addEventListener("click", () => setScreen("title"));
+    if (btnRetry) {
+      btnRetry.addEventListener("click", () => {
+        resetGame();
+        setScreen("playing");
+      });
+    }
+    if (btnGameoverTitle) {
+      btnGameoverTitle.addEventListener("click", () => {
+        resetGame();
+        setScreen("title");
+      });
+    }
     if (btnExit) {
       btnExit.addEventListener("click", () => {
         window.close();
@@ -104,6 +134,9 @@ window.CryoMonochord.Game = (function () {
       if (state.screen === "playing") {
         player.update(dt);
         barriers.resolvePlayerCollision(player.state);
+        if (hazards.checkPlayerCollision(player.state)) {
+          setScreen("gameover");
+        }
       }
     }
 
@@ -119,6 +152,9 @@ window.CryoMonochord.Game = (function () {
 
       // Render color-coded barriers
       barriers.render(ctx);
+
+      // Render brittle frost fracture hazards
+      hazards.render(ctx, state.elapsed, player.state);
 
       // Render player character
       player.render(ctx);
