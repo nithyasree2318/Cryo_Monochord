@@ -39,7 +39,16 @@ window.CryoMonochord.Game = (function () {
       pointerX: width * 0.5,
       pointerY: height * 0.5,
       amplitude: 16,
+      feedbackText: "",
+      feedbackTimer: 0,
+      feedbackColor: "#7dd3fc",
     };
+
+    function showFeedback(text, color) {
+      state.feedbackText = text;
+      state.feedbackColor = color || "#7dd3fc";
+      state.feedbackTimer = 1.6;
+    }
 
     const titleScreen = document.getElementById("title-screen");
     const instructionsScreen = document.getElementById("instructions-screen");
@@ -166,14 +175,20 @@ window.CryoMonochord.Game = (function () {
     function handlePointerDown() {
       if (state.screen === "playing") {
         monochord.pluck();
-        if (state.currentLevel === 1) {
-          barriers.onPluck(monochord.getMatchedRatio());
-        } else if (state.currentLevel === 2) {
-          level2.onPluck(monochord.getMatchedRatio());
-        } else if (state.currentLevel === 3) {
-          level3.onPluck(monochord.getMatchedRatio());
+        const matched = monochord.getMatchedRatio();
+        if (matched) {
+          showFeedback(`RESONANCE: ${matched.label}!`, matched.color);
         } else {
-          level4.onPluck(monochord.getMatchedRatio());
+          showFeedback("UNTUNED — ALIGN BRIDGE TO A TICK", "#94a3b8");
+        }
+        if (state.currentLevel === 1) {
+          barriers.onPluck(matched);
+        } else if (state.currentLevel === 2) {
+          level2.onPluck(matched);
+        } else if (state.currentLevel === 3) {
+          level3.onPluck(matched);
+        } else {
+          level4.onPluck(matched);
         }
       }
     }
@@ -193,6 +208,9 @@ window.CryoMonochord.Game = (function () {
 
     function update(dt) {
       state.elapsed += dt;
+      if (state.feedbackTimer > 0) {
+        state.feedbackTimer = Math.max(0, state.feedbackTimer - dt);
+      }
       environment.update(dt);
       monochord.update(dt);
       barriers.update(dt);
@@ -274,6 +292,31 @@ window.CryoMonochord.Game = (function () {
         level3.render(ctx, state.elapsed, width, height);
       } else {
         level4.render(ctx, state.elapsed, width, height);
+      }
+
+      if (state.screen === "playing") {
+        // Level number & progress badge
+        ctx.save();
+        ctx.fillStyle = "rgba(6, 14, 26, 0.8)";
+        ctx.strokeStyle = "rgba(125, 211, 252, 0.4)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(24, 20, 130, 32, 8);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#7dd3fc";
+        ctx.font = "700 13px 'Segoe UI', system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`LEVEL ${state.currentLevel} / 4`, 89, 41);
+
+        // Action feedback toast
+        if (state.feedbackTimer > 0 && state.feedbackText) {
+          ctx.globalAlpha = Math.min(1, state.feedbackTimer * 1.5);
+          ctx.fillStyle = state.feedbackColor;
+          ctx.font = "700 14px 'Segoe UI', system-ui, sans-serif";
+          ctx.fillText(state.feedbackText, width * 0.5, height - 52);
+        }
+        ctx.restore();
       }
 
       // Title & status overlay
