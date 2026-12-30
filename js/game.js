@@ -17,6 +17,12 @@ window.CryoMonochord.Game = (function () {
       environment.platforms
     );
 
+    const monochord = window.CryoMonochord.Monochord.create(
+      440,
+      840,
+      height * 0.5
+    );
+
     const state = {
       running: false,
       screen: "title",
@@ -65,11 +71,14 @@ window.CryoMonochord.Game = (function () {
       const scaleY = height / rect.height;
       state.pointerX = (event.clientX - rect.left) * scaleX;
       state.pointerY = (event.clientY - rect.top) * scaleY;
+      if (state.screen === "playing") {
+        monochord.setBridgeFromPointer(state.pointerX);
+      }
     }
 
     function handlePointerDown() {
       if (state.screen === "playing") {
-        state.amplitude = 40;
+        monochord.pluck();
       }
     }
 
@@ -86,8 +95,8 @@ window.CryoMonochord.Game = (function () {
 
     function update(dt) {
       state.elapsed += dt;
-      state.amplitude += (16 - state.amplitude) * Math.min(1, dt * 3);
       environment.update(dt);
+      monochord.update(dt);
       if (state.screen === "playing") {
         player.update(dt);
       }
@@ -106,34 +115,8 @@ window.CryoMonochord.Game = (function () {
       // Render player character
       player.render(ctx);
 
-      // Draw the resonant cryo monochord string across the Resonance Chamber
-      const stringStartX = 440;
-      const stringEndX = 840;
-      const stringWidth = stringEndX - stringStartX;
-      const centerY = height * 0.5;
-
-      ctx.save();
-      ctx.beginPath();
-      for (let x = stringStartX; x <= stringEndX; x += 6) {
-        const normX = (x - stringStartX) / stringWidth;
-        const envelope = Math.sin(normX * Math.PI);
-        const wave =
-          Math.sin(normX * Math.PI * 3 + state.elapsed * 4.5) *
-          state.amplitude *
-          envelope;
-        const y = centerY + wave;
-        if (x === stringStartX) {
-          ctx.moveTo(x, y);
-        } else {
-          ctx.lineTo(x, y);
-        }
-      }
-      ctx.strokeStyle = COLORS.stringCore;
-      ctx.lineWidth = 3;
-      ctx.shadowColor = COLORS.stringGlow;
-      ctx.shadowBlur = 18;
-      ctx.stroke();
-      ctx.restore();
+      // Render the frost-valve monochord system
+      monochord.render(ctx);
 
       // Title & status overlay
       ctx.fillStyle = COLORS.textPrimary;
