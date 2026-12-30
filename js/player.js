@@ -12,7 +12,7 @@ window.CryoMonochord.Player = (function () {
       speed: 320,
       accel: 2400,
       friction: 1800,
-      jumpForce: -620,
+      jumpForce: -700,
       gravity: 1550,
       onGround: false,
       facing: 1,
