@@ -55,6 +55,7 @@ window.CryoMonochord.Game = (function () {
     const exitScreen = document.getElementById("exit-screen");
     const gameoverScreen = document.getElementById("gameover-screen");
     const levelCompleteScreen = document.getElementById("level-complete-screen");
+    const levelCompleteTitle = document.getElementById("level-complete-title");
     const victoryScreen = document.getElementById("victory-screen");
 
     function setScreen(nextScreen) {
@@ -68,6 +69,14 @@ window.CryoMonochord.Game = (function () {
         gameoverScreen.classList.toggle("hidden", nextScreen !== "gameover");
       }
       if (levelCompleteScreen) {
+        if (nextScreen === "complete") {
+          if (levelCompleteTitle) {
+            levelCompleteTitle.textContent = `LEVEL ${state.currentLevel} COMPLETE`;
+          }
+          if (btnNextLevel) {
+            btnNextLevel.textContent = `Next Level (Level ${state.currentLevel + 1})`;
+          }
+        }
         levelCompleteScreen.classList.toggle("hidden", nextScreen !== "complete");
       }
       if (victoryScreen) {
