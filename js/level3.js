@@ -166,6 +166,19 @@ window.CryoMonochord.Level3 = (function () {
       }
     }
 
+    function checkFractureCollision(playerState) {
+      for (const f of deepFractures) {
+        const overlapX =
+          playerState.x + 4 < f.x + f.w &&
+          playerState.x + playerState.width - 4 > f.x;
+        const overlapY =
+          playerState.y + playerState.height > f.y + 4 &&
+          playerState.y < f.y + f.h;
+        if (overlapX && overlapY) return true;
+      }
+      return false;
+    }
+
     function checkGoal(playerState) {
       if (goal.reached) return true;
       const px = playerState.x + playerState.width * 0.5;
@@ -352,6 +365,7 @@ window.CryoMonochord.Level3 = (function () {
       update,
       onPluck,
       resolveCollision,
+      checkFractureCollision,
       checkGoal,
       render,
     };

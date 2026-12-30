@@ -192,7 +192,10 @@ window.CryoMonochord.Game = (function () {
         } else {
           level3.update(dt);
           level3.resolveCollision(player.state);
-          if (hazards.checkPlayerCollision(player.state)) {
+          if (
+            hazards.checkPlayerCollision(player.state) ||
+            level3.checkFractureCollision(player.state)
+          ) {
             setScreen("gameover");
           } else if (level3.checkGoal(player.state)) {
             setScreen("complete");
