@@ -3,8 +3,10 @@ window.CryoMonochord = window.CryoMonochord || {};
 window.CryoMonochord.Monochord = (function () {
   const TARGET_RATIOS = [
     { id: "octave", label: "1:2 OCTAVE", value: 0.5, color: "#38bdf8" },
+    { id: "sixth", label: "3:5 SIXTH", value: 0.6, color: "#e879f9" },
     { id: "fifth", label: "2:3 FIFTH", value: 2 / 3, color: "#f87171" },
     { id: "fourth", label: "3:4 FOURTH", value: 0.75, color: "#fbbf24" },
+    { id: "third", label: "4:5 THIRD", value: 0.8, color: "#34d399" },
   ];
 
   const RATIO_TOLERANCE = 0.025;

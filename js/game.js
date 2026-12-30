@@ -26,10 +26,12 @@ window.CryoMonochord.Game = (function () {
     const barriers = window.CryoMonochord.Barriers.create();
     const hazards = window.CryoMonochord.Hazards.create();
     const level1 = window.CryoMonochord.Level1.create();
+    const level2 = window.CryoMonochord.Level2.create();
 
     const state = {
       running: false,
       screen: "title",
+      currentLevel: 1,
       lastTimestamp: 0,
       elapsed: 0,
       pointerX: width * 0.5,
@@ -68,6 +70,7 @@ window.CryoMonochord.Game = (function () {
         b.timer = 0;
       }
       level1.reset();
+      level2.reset();
     }
 
     const btnPlay = document.getElementById("btn-play");
@@ -79,6 +82,7 @@ window.CryoMonochord.Game = (function () {
     const btnGameoverTitle = document.getElementById("btn-gameover-title");
     const btnPlayAgain = document.getElementById("btn-play-again");
     const btnCompleteTitle = document.getElementById("btn-complete-title");
+    const btnNextLevel = document.getElementById("btn-next-level");
 
     if (btnPlay) btnPlay.addEventListener("click", () => setScreen("playing"));
     if (btnInstructions) {
@@ -100,6 +104,13 @@ window.CryoMonochord.Game = (function () {
     }
     if (btnPlayAgain) {
       btnPlayAgain.addEventListener("click", () => {
+        resetGame();
+        setScreen("playing");
+      });
+    }
+    if (btnNextLevel) {
+      btnNextLevel.addEventListener("click", () => {
+        state.currentLevel = 2;
         resetGame();
         setScreen("playing");
       });
@@ -131,7 +142,11 @@ window.CryoMonochord.Game = (function () {
     function handlePointerDown() {
       if (state.screen === "playing") {
         monochord.pluck();
-        barriers.onPluck(monochord.getMatchedRatio());
+        if (state.currentLevel === 1) {
+          barriers.onPluck(monochord.getMatchedRatio());
+        } else {
+          level2.onPluck(monochord.getMatchedRatio());
+        }
       }
     }
 
@@ -153,11 +168,20 @@ window.CryoMonochord.Game = (function () {
       barriers.update(dt);
       if (state.screen === "playing") {
         player.update(dt);
-        barriers.resolvePlayerCollision(player.state);
-        if (hazards.checkPlayerCollision(player.state)) {
-          setScreen("gameover");
-        } else if (level1.checkGoal(player.state)) {
-          setScreen("complete");
+        if (state.currentLevel === 1) {
+          barriers.resolvePlayerCollision(player.state);
+          if (hazards.checkPlayerCollision(player.state)) {
+            setScreen("gameover");
+          } else if (level1.checkGoal(player.state)) {
+            setScreen("complete");
+          }
+        } else {
+          level2.resolveCollision(player.state);
+          if (hazards.checkPlayerCollision(player.state)) {
+            setScreen("gameover");
+          } else if (level2.checkGoal(player.state)) {
+            setScreen("complete");
+          }
         }
       }
     }
@@ -172,8 +196,10 @@ window.CryoMonochord.Game = (function () {
       // Render cryogenic storage vault environment
       environment.render(ctx, state.elapsed);
 
-      // Render color-coded barriers
-      barriers.render(ctx);
+      // Render color-coded barriers (Level 1) or Dual-Target Gate & Split Lanes (Level 2)
+      if (state.currentLevel === 1) {
+        barriers.render(ctx);
+      }
 
       // Render brittle frost fracture hazards
       hazards.render(ctx, state.elapsed, player.state);
@@ -181,13 +207,16 @@ window.CryoMonochord.Game = (function () {
       // Render player character
       player.render(ctx);
 
-      // Render the frost-valve monochord system & ratio ticks
+      // Render the frost-valve monochord system & level-specific elements
       monochord.render(ctx);
-      level1.renderRatioTicks(ctx, 440, 840, height * 0.5);
-      level1.renderGoal(ctx, state.elapsed);
-
-      if (state.screen === "playing") {
-        level1.renderHUD(ctx, monochord, barriers, width);
+      if (state.currentLevel === 1) {
+        level1.renderRatioTicks(ctx, 440, 840, height * 0.5);
+        level1.renderGoal(ctx, state.elapsed);
+        if (state.screen === "playing") {
+          level1.renderHUD(ctx, monochord, barriers, width);
+        }
+      } else {
+        level2.render(ctx, state.elapsed, width);
       }
 
       // Title & status overlay
